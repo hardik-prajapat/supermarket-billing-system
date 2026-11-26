@@ -1,0 +1,16 @@
+<?php
+require_once 'config.php'; require_roles(['admin','manager']);$error='';$notice='';
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ if(!hash_equals(csrf_token(),$_POST['csrf_token']??''))$error='Session expired. Refresh and try again.';
+ else{$category=$_POST['category']??'Other';$description=trim($_POST['description']??'');$amount=(float)($_POST['amount']??0);$date=$_POST['expense_date']??date('Y-m-d');$valid=DateTime::createFromFormat('!Y-m-d',$date);
+  if(!in_array($category,['Rent','Electricity','Salaries','Supplies','Other'],true)||$description===''||$amount<=0||!$valid||$valid->format('Y-m-d')!==$date)$error='Enter a valid category, description, amount and date.';
+  else{$st=$conn->prepare('INSERT INTO expenses(category,description,amount,expense_date,created_by) VALUES(?,?,?,?,?)');$employee=$_SESSION['employee_id']??null;$st->bind_param('ssdsi',$category,$description,$amount,$date,$employee);$st->execute();$notice='Expense recorded.';}
+ }
+}
+$from=$_GET['from']??date('Y-m-01');$to=$_GET['to']??date('Y-m-d');$st=$conn->prepare('SELECT COALESCE(SUM(amount),0) total FROM expenses WHERE expense_date BETWEEN ? AND ?');$st->bind_param('ss',$from,$to);$st->execute();$total=$st->get_result()->fetch_assoc()['total'];$st=$conn->prepare('SELECT * FROM expenses WHERE expense_date BETWEEN ? AND ? ORDER BY expense_date DESC,expense_id DESC');$st->bind_param('ss',$from,$to);$st->execute();$rows=$st->get_result();include 'header.php';
+?>
+<h1>Expense Management</h1><p class="muted">Track operating expenses for profit reporting.</p><?php if($error):?><div class="alert"><?=e($error)?></div><?php endif;?><?php if($notice):?><div class="payment-success"><?=e($notice)?></div><?php endif;?>
+<div class="stats"><div class="stat"><span>Expenses in selected period</span><strong><?=money($total)?></strong></div></div>
+<div class="form-card"><h2>Record Expense</h2><form method="post"><input type="hidden" name="csrf_token" value="<?=e(csrf_token())?>"><div class="form-grid" style="margin-top:16px"><div><label>Category</label><select name="category"><option>Rent</option><option>Electricity</option><option>Salaries</option><option>Supplies</option><option>Other</option></select></div><div><label>Description</label><input name="description" required></div><div><label>Amount (₹)</label><input type="number" name="amount" min="0.01" step="0.01" required></div><div><label>Date</label><input type="date" name="expense_date" value="<?=e(date('Y-m-d'))?>" required></div></div><div class="form-actions"><button>Save Expense</button></div></form></div>
+<div class="panel"><form class="form-grid"><div><label>From</label><input type="date" name="from" value="<?=e($from)?>"></div><div><label>To</label><input type="date" name="to" value="<?=e($to)?>"></div><div class="form-actions"><button>Filter Period</button></div></form></div>
+<div class="panel table-wrap"><h2>Expense Details</h2><table><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr><?php while($r=$rows->fetch_assoc()):?><tr><td><?=e($r['expense_date'])?></td><td><?=e($r['category'])?></td><td><?=e($r['description'])?></td><td><?=money($r['amount'])?></td></tr><?php endwhile;?></table></div><?php include 'footer.php';?>

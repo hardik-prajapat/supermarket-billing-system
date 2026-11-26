@@ -1,0 +1,75 @@
+PROJECT REPORT OUTLINE
+======================
+
+Project Title: Supermarket Billing System
+
+1. Introduction
+The Supermarket Billing System is a database-driven application for managing supermarket products, categories, customers, staff, invoices, returns and expenses. It tracks inventory, customer rewards and sales performance.
+
+2. Problem Definition
+Manual product and billing records can be time-consuming and may lead to calculation errors, duplicate entries and difficulty tracking stock and previous invoices.
+
+3. Objectives
+- Maintain product and category records.
+- Store customer information.
+- Generate invoices with multiple products.
+- Calculate subtotal, tax and grand total automatically.
+- Reduce product stock after a successful invoice.
+- Search records and view sales summaries.
+- Process returns, calculate refunds and restore stock.
+- Manage cashier and manager access by role.
+- Reward customers with points, membership discounts and coupons.
+- Track operating expenses and estimate net profit from product costs.
+
+4. Scope
+The system covers inventory, billing, UPI QR payment requests, refunds, employee roles, customer loyalty and expense/profit reporting. UPI receipt is verified manually; the application does not connect to a payment gateway.
+
+5. Technology Used
+HTML, CSS, JavaScript, PHP, MySQL, XAMPP and VS Code.
+
+6. Modules
+Dashboard, Category Management, Product Management, Customer Management and Loyalty, Invoice/Billing, Invoice History, Returns/Refunds, Employee & Role Management, Coupons, Expenses and Sales/Profit Reports.
+
+7. Database Design
+categories(category_id PK, category_name, description)
+products(product_id PK, category_id FK, product_name, barcode, price, cost_price, stock)
+customers(customer_id PK, customer_name, phone, email, address, loyalty_points, lifetime_spend, membership_level, discount_percent)
+invoices(invoice_id PK, invoice_no, customer_id FK, invoice_date, subtotal, discount, tax, grand_total, payment_status, payment_method)
+invoice_items(item_id PK, invoice_id FK, product_id FK, quantity, unit_price, unit_cost, line_total)
+employees(employee_id PK, username, password_hash, role, is_active)
+coupons(coupon_id PK, code, discount_type, discount_value, expires_at, max_uses)
+expenses(expense_id PK, category, description, amount, expense_date, created_by FK)
+sales_returns(return_id PK, invoice_id FK, refund_total, reason, return_date)
+sales_return_items(return_item_id PK, return_id FK, invoice_item_id FK, product_id FK, quantity, unit_refund)
+
+8. CRUD Operations
+Create: Add categories, products and customers; create invoices.
+Read: Display tables, invoice details and reports.
+Update: Edit category, product and customer details.
+Delete: Delete eligible category, product and customer records.
+Search: Search categories, products, customers and invoices.
+
+9. Testing
+Test adding, viewing, editing, deleting and searching master records. Test invoice creation with one and multiple products. Test insufficient stock validation, tax calculation, stock deduction and invoice printing.
+
+10. Conclusion
+The project provides a basic centralized system for supermarket master data, billing, stock updates and sales reporting.
+
+11. Future Scope
+Automated payment gateway verification, barcode scanning, supplier and purchase management, receipt/PDF export and automated backup.
+
+12. Diagrams to prepare for submission
+- System Flow / Flowchart
+- DFD Level 0
+- DFD Level 1
+- ER Diagram
+- Database/Table Structure
+
+SUGGESTED FLOW
+Start -> Dashboard -> Select Module -> Add/Edit/Search Master Data OR Create Invoice
+Create Invoice -> Select Customer -> Add Products and Quantities -> Validate Stock
+-> Calculate Total -> Save Invoice and Items -> Reduce Stock -> Print Invoice -> End
+
+GROUP DETAILS
+Add the names, roll/enrollment numbers and individual contributions of all four group members.
+Add faculty/mentor name and approval details on the cover page.

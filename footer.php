@@ -1,0 +1,1 @@
+</main></div><footer class="footer">SuperMart Billing System · Academic Mini Project</footer><script src="script.js"></script></body></html>
